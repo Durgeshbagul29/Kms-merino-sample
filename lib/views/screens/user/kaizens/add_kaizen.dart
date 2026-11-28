@@ -31,13 +31,14 @@ class AddKaizen extends StatefulWidget {
 class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
   late AnimationController _animationController;
   final _formKey = GlobalKey<FormState>();
-  String problem = '', description = '', solution = '', support = 'self', kaizenCost = '';
+  String problem = '', description = '', solution = '', support = 'self', kaizenCost = '', location = '';
   int groupG = 1;
   File? _image;
   File? _video;
   bool _isPickingImage = false;
   // bool _isPickingVideo = false;
   final TextEditingController _costController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
   bool _isSubmitting = false;
   final picker = ImagePicker();
 
@@ -125,6 +126,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
   void dispose() {
     _animationController.dispose();
     _costController.dispose();
+    _locationController.dispose();
     super.dispose();
   }
 
@@ -737,9 +739,65 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
 
                     SizedBox(height: 20),
 
+                    // Kaizen Location input field
+                    Text(
+                      'Kaizen Location *',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    TextFormField(
+                      controller: _locationController,
+                      textInputAction: TextInputAction.next,
+                      keyboardType: TextInputType.text,
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Please Enter Kaizen Location';
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        contentPadding: EdgeInsets.all(16),
+                        hintText: 'Enter kaizen location...',
+                        hintStyle: TextStyle(color: Colors.grey[400]),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.red, width: 1.5),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.red, width: 2),
+                        ),
+                      ),
+                      onChanged: (val) {
+                        setState(() {
+                          location = val;
+                        });
+                      },
+                    ),
+
+                    SizedBox(height: 20),
+
                     // Cost Saving input field
                     Text(
-                      'How much save annually?',
+                      'How much save annually? (Optional)',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -751,18 +809,9 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
                       controller: _costController,
                       textInputAction: TextInputAction.next,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter the estimated annual savings';
-                        }
-                        if (double.tryParse(value) == null) {
-                          return 'Please enter a valid amount';
-                        }
-                        return null;
-                      },
                       decoration: InputDecoration(
                         contentPadding: EdgeInsets.all(16),
-                        hintText: 'Enter annual savings...',
+                        hintText: 'Enter annual savings (optional)...',
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         filled: true,
                         fillColor: Colors.white,
@@ -898,6 +947,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
 
                                   final token = await LoggedInUser.getToken();
                                   final userid = await LoggedInUser.getUserId();
+                                  final String rawLocationValue = _locationController.text.trim().isNotEmpty ? _locationController.text.trim() : location.trim();
                                   final String rawCostValue = _costController.text.trim().isNotEmpty ? _costController.text.trim() : kaizenCost.trim();
 
                                   if (_image != null) {
@@ -912,14 +962,14 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
                                     }
                                     String ext = extension(_image!.path).toLowerCase();
                                     if (ext == '.jpeg' || ext == '.jpg' || ext == '.png') {
-                                      uploadImage(context, token, userid, problem, description, solution, support, _image, _video, rawCostValue);
+                                      uploadImage(context, token, userid, problem, description, solution, support, _image, _video, rawCostValue, rawLocationValue);
                                     } else {
                                       CustomLoader.hide();
                                       if (mounted) setState(() => _isSubmitting = false);
                                       dialogBoxForFailure(context, 'Invalid Image Type', 'Valid image types are: jpeg, jpg, png');
                                     }
                                   } else {
-                                    uploadImage(context, token, userid, problem, description, solution, support, _image, _video, rawCostValue);
+                                    uploadImage(context, token, userid, problem, description, solution, support, _image, _video, rawCostValue, rawLocationValue);
                                   }
                                 }
                               },
@@ -959,6 +1009,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
     File? imageFile,
     File? videoFile,
     String costdata,
+    String locationdata,
   ) async {
     final http.Client client = http.Client();
     try {
@@ -977,6 +1028,8 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
       request.fields['support'] = supportdata;
       request.fields['type'] = widget.type;
       request.fields['cost_savings'] = costdata.trim();
+      request.fields['location'] = locationdata.trim();
+      request.fields['kaizen_location'] = locationdata.trim();
       request.fields['user_id'] = user.toString();
 
       // Safely attach image with existence check and explicit MIME type
@@ -1081,6 +1134,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
             imageFile,
             videoFile,
             costdata,
+            locationdata,
           );
         } else {
           VideoCompressor.cleanCache();
@@ -1160,6 +1214,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
     File? imageFile,
     File? videoFile,
     String costdata,
+    String locationdata,
   ) {
     showDialog(
       context: context,
@@ -1405,6 +1460,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
                             imageFile,
                             videoFile,
                             costdata,
+                            locationdata,
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -1445,6 +1501,7 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
     File? imageFile,
     File? videoFile,
     String costdata,
+    String locationdata,
   ) async {
     setState(() => _isSubmitting = true);
     CustomLoader.show(
@@ -1473,6 +1530,8 @@ class _AddKaizenState extends State<AddKaizen> with TickerProviderStateMixin {
       request.fields['support'] = supportdata;
       request.fields['type'] = widget.type;
       request.fields['cost_savings'] = costdata.trim();
+      request.fields['location'] = locationdata.trim();
+      request.fields['kaizen_location'] = locationdata.trim();
       request.fields['user_id'] = userid.toString();
       request.fields['force_submit'] = 'true';
 

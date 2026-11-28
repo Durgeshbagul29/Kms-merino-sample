@@ -237,6 +237,19 @@ class _CommonKaizenDetailsState extends State<CommonKaizenDetails>
             icon: Icons.lightbulb_outline,
           ),
           _buildDetailItem(
+            'Kaizen Location',
+            (widget.kaizenData['data']['details']['kaizen_location'] != null &&
+                    widget.kaizenData['data']['details']['kaizen_location'].toString().trim().isNotEmpty &&
+                    widget.kaizenData['data']['details']['kaizen_location'].toString().trim() != 'null')
+                ? widget.kaizenData['data']['details']['kaizen_location'].toString()
+                : ((widget.kaizenData['data']['details']['location'] != null &&
+                        widget.kaizenData['data']['details']['location'].toString().trim().isNotEmpty &&
+                        widget.kaizenData['data']['details']['location'].toString().trim() != 'null')
+                    ? widget.kaizenData['data']['details']['location'].toString()
+                    : '-'),
+            icon: Icons.location_on_outlined,
+          ),
+          _buildDetailItem(
             'Expected Improvement',
             widget.kaizenData['data']['details']['improvement'] ??
                 'Not specified',
@@ -247,7 +260,11 @@ class _CommonKaizenDetailsState extends State<CommonKaizenDetails>
             widget.kaizenData['data']['details']['cost_savings'] != null &&
                     widget.kaizenData['data']['details']['cost_savings']
                         .toString()
-                        .isNotEmpty
+                        .isNotEmpty &&
+                    widget.kaizenData['data']['details']['cost_savings']
+                        .toString()
+                        .toLowerCase() !=
+                        'null'
                 ? 'Rs. ${widget.kaizenData['data']['details']['cost_savings']}'
                 : '-',
             icon: Icons.currency_rupee,

@@ -968,18 +968,23 @@ Future<void> getUserKaizenDetailsForPendingUpdate(BuildContext context, int id, 
   if (responsebody['success'] == true) {
     // Fixed the comparison operator
     if (responsebody['data'] != null) {
+      final details = responsebody['data']['details'];
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => UpdatePendingKaizen(
-            responsebody['data']['details']['id'],
-            responsebody['data']['details']['self_support'],
-            responsebody['data']['details']['subcategoryid'],
-            responsebody['data']['details']['problem'],
-            responsebody['data']['details']['description'],
-            responsebody['data']['details']['solution'],
+            details['id'],
+            details['self_support'],
+            details['subcategoryid'],
+            details['problem'],
+            details['description'],
+            details['solution'],
             responsebody['data']['before_url'] ?? '-',
             filename,
+            location: details['kaizen_location']?.toString() ??
+                details['location']?.toString() ??
+                '',
+            costSavings: details['cost_savings']?.toString() ?? '',
           ),
         ),
       );

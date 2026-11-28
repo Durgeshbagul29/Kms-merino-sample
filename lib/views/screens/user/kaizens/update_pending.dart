@@ -11,12 +11,15 @@ import 'package:kmsmerino/views/screens/user/kaizens/user_submittedkaizens.dart'
 import 'package:kmsmerino/services/api/api_config.dart';
 import 'package:path/path.dart';
 import 'package:photo_view/photo_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kmsmerino/utils/common_toast.dart';
 import 'package:kmsmerino/views/common/image_compressor.dart';
 
 class UpdatePendingKaizen extends StatefulWidget {
   final int dataid, support, subcategoryid;
   final String problem, description, solution, beforeimg;
+  final String? location;
+  final String? costSavings;
   final Widget filename;
   const UpdatePendingKaizen(
     this.dataid,
@@ -27,6 +30,8 @@ class UpdatePendingKaizen extends StatefulWidget {
     this.solution,
     this.beforeimg,
     this.filename, {
+    this.location,
+    this.costSavings,
     super.key,
   });
 
@@ -38,11 +43,13 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
     with TickerProviderStateMixin {
   late AnimationController _animationController;
   final _formKey = GlobalKey<FormState>();
-  String problem = '', description = '', solution = '', support = 'self';
+  String problem = '', description = '', solution = '', support = 'self', location = '', kaizenCost = '';
   int groupG = 1;
   // File _image = File('assets/placeholder.jpg');
   File? _image;
   final picker = ImagePicker();
+  late final TextEditingController _locationController;
+  late final TextEditingController _costController;
 
   @override
   void initState() {
@@ -58,12 +65,18 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
       support = 'support';
       groupG = 2;
     }
+    location = widget.location ?? '';
+    _locationController = TextEditingController(text: location);
+    kaizenCost = widget.costSavings ?? '';
+    _costController = TextEditingController(text: kaizenCost);
     super.initState();
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _locationController.dispose();
+    _costController.dispose();
     super.dispose();
   }
 
@@ -623,6 +636,127 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
 
                     SizedBox(height: 20),
 
+                    // Kaizen Location input field
+                    Text(
+                      'Kaizen Location *',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.grey.shade300,
+                          width: 1,
+                        ),
+                      ),
+                      child: TextFormField(
+                        controller: _locationController,
+                        textInputAction: TextInputAction.next,
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Please Enter Kaizen Location';
+                          }
+                          return null;
+                        },
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.all(16),
+                          hintText: 'Enter kaizen location...',
+                          hintStyle: TextStyle(color: Colors.grey[400]),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: Theme.of(context).primaryColor,
+                              width: 2,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.red, width: 2),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.red, width: 2),
+                          ),
+                        ),
+                        onChanged: (val) {
+                          setState(() {
+                            location = val;
+                          });
+                        },
+                      ),
+                    ),
+
+                    SizedBox(height: 20),
+
+                    // Cost Saving input field
+                    Text(
+                      'How much save annually? (Optional)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.grey.shade300,
+                          width: 1,
+                        ),
+                      ),
+                      child: TextFormField(
+                        controller: _costController,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.all(16),
+                          hintText: 'Enter annual savings (optional)...',
+                          hintStyle: TextStyle(color: Colors.grey[400]),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: Theme.of(context).primaryColor,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        onChanged: (val) {
+                          setState(() {
+                            kaizenCost = val;
+                          });
+                        },
+                      ),
+                    ),
+
+                    SizedBox(height: 20),
+
                     // Support selection
                     Text(
                       'Submission Type',
@@ -732,6 +866,12 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
 
                             final token = await LoggedInUser.getToken();
                             final userid = await LoggedInUser.getUserId();
+                            final String rawLocationValue = _locationController.text.trim().isNotEmpty
+                                ? _locationController.text.trim()
+                                : (location.isNotEmpty ? location : (widget.location ?? ''));
+                            final String rawCostValue = _costController.text.trim().isNotEmpty
+                                ? _costController.text.trim()
+                                : (kaizenCost.isNotEmpty ? kaizenCost : (widget.costSavings ?? ''));
 
                             if (_image != null) {
                               if (!await ImageCompressor.isSizeValid(_image!)) {
@@ -763,6 +903,8 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
                                   support,
                                   widget.subcategoryid,
                                   _image,
+                                  rawLocationValue,
+                                  rawCostValue,
                                 );
                               } else {
                                 CustomLoader.hide();
@@ -786,6 +928,8 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
                                 support,
                                 widget.subcategoryid,
                                 _image,
+                                rawLocationValue,
+                                rawCostValue,
                               );
                             }
                           } else {
@@ -887,10 +1031,15 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
     String supportdata,
     int subcategoryid,
     File? imageFile,
+    String locationdata,
+    String costdata,
   ) async {
     var image = imageFile;
 
-    var uri = Uri.parse(ApiConfig.updatePendingKaizenUrl);
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? tenantBaseUrl = prefs.getString('tenant_base_url');
+    String baseUrl = tenantBaseUrl ?? ApiConfig.baseUrl;
+    var uri = Uri.parse("$baseUrl${ApiConfig.updatePendingKaizenEndpoint}");
 
     var request = http.MultipartRequest("POST", uri);
 
@@ -914,6 +1063,9 @@ class _UpdatePendingKaizenState extends State<UpdatePendingKaizen>
     request.fields['subcategoryid'] = subcategoryid.toString();
     request.fields['id'] = widget.dataid.toString();
     request.fields['user_id'] = user.toString();
+    request.fields['location'] = locationdata.trim();
+    request.fields['kaizen_location'] = locationdata.trim();
+    request.fields['cost_savings'] = costdata.trim();
 
     var respond = await request.send();
     final respStr = await respond.stream.bytesToString();

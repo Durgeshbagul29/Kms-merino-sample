@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:getwidget/getwidget.dart';
 import 'package:kmsmerino/views/base/error_message.dart';
 import 'package:kmsmerino/views/base/padding_widget.dart';
+import 'package:kmsmerino/views/common/kaizen/kaizen_card.dart';
 import 'package:kmsmerino/views/common/kaizen/kaizen_no_data_widget.dart';
 import 'package:kmsmerino/views/screens/user/kaizens/update_approvedkaizen.dart';
 import 'package:kmsmerino/views/screens/user/kaizens/user_kaizendetails.dart';
@@ -264,6 +265,10 @@ class _AccidentState extends State<UserApprovedKaizens>
                   ),
                 ],
               ),
+
+              SizedBox(height: 10),
+
+              KaizenLocationSection(kaizen: kaizen),
 
               SizedBox(height: 12),
 

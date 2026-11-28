@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:kmsmerino/views/base/error_message.dart';
+import 'package:kmsmerino/views/common/kaizen/kaizen_card.dart';
 import 'package:kmsmerino/views/common/kaizen/kaizen_no_data_widget.dart';
 import 'package:kmsmerino/views/screens/user/kaizens/add_kaizen.dart';
 import 'package:kmsmerino/views/screens/user/kaizens/update_approvedkaizen.dart';
@@ -576,6 +577,10 @@ class _UserViewKaizensState extends State<UserViewKaizens> {
                   ),
                 ],
               ),
+
+              SizedBox(height: 12),
+
+              KaizenLocationSection(kaizen: kaizen),
 
               SizedBox(height: 16),
 

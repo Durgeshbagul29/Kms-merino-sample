@@ -2,6 +2,66 @@
 
 import 'package:flutter/material.dart';
 
+/// Extracts the kaizen location from common API field variants.
+String extractKaizenLocation(dynamic kaizen, {String fallback = '-'}) {
+  if (kaizen is Map) {
+    for (final key in ['kaizen_location', 'location', 'kaizenLocation']) {
+      final raw = kaizen[key]?.toString().trim();
+      if (raw != null && raw.isNotEmpty && raw.toLowerCase() != 'null') {
+        return raw;
+      }
+    }
+  }
+  return fallback;
+}
+
+/// Shared location section for user kaizen cards.
+class KaizenLocationSection extends StatelessWidget {
+  final dynamic kaizen;
+
+  const KaizenLocationSection({super.key, required this.kaizen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.location_on_outlined,
+          color: Theme.of(context).primaryColor,
+          size: 16,
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Location",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).primaryColor,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                extractKaizenLocation(kaizen),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                  height: 1.4,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class KaizenCard extends StatelessWidget {
   final dynamic kaizen;
   final Color statusColor;
@@ -98,6 +158,38 @@ class KaizenCard extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 16,
+                    color: Colors.blueGrey,
+                  ),
+                  SizedBox(width: 4),
+                  Text(
+                    "Location: ",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.blueGrey,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      extractKaizenLocation(kaizen),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
