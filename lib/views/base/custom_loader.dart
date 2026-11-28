@@ -110,7 +110,9 @@ class CustomLoader extends StatelessWidget {
   static void hide() {
     if (_currentLoader != null) {
       try {
-        _currentLoader?.remove();
+        if (_currentLoader!.mounted) {
+          _currentLoader?.remove();
+        }
       } catch (e) {
         debugPrint(e.toString());
       } finally {
